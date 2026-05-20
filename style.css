@@ -1,0 +1,524 @@
+/* ---------- Reset ---------- */
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+input, button, select, textarea {
+  font-family: inherit;
+  font-size: inherit;
+}
+
+/* ---------- Theme ---------- */
+
+:root {
+  --bg: #ffffff;
+  --fg: #111111;
+  --cell-dead: #ffffff;
+  --cell-alive: #111111;
+  --grid-line: #bbb;
+  --btn-bg: #eee;
+  --btn-border: #bbb;
+  --btn-hover: #ddd;
+  --muted: #666;
+
+  --svg-size: 20px;
+  --radius: 5px;
+
+  --cell-size: 16px;
+  --cell-gap: 1px;
+  --cell-inset: 0px;
+  --ghost-fade: 80%;
+}
+
+:root.dark {
+  --bg: #1a1a1a;
+  --fg: #eeeeee;
+  --cell-dead: #1a1a1a;
+  --cell-alive: #eeeeee;
+  --grid-line: #333;
+  --btn-bg: #333;
+  --btn-border: #555;
+  --btn-hover: #444;
+  --muted: #aaa;
+}
+
+/* ---------- App shell ---------- */
+
+body {
+  background: var(--bg);
+  color: var(--fg);
+  font-family: "Rationale", sans-serif;
+  font-size: 20px;
+}
+
+#app {
+  display: flex;
+  width: 100vw;
+  height: 100vh;
+}
+
+.spacer { flex: 1; }
+
+button {
+  padding: 8px 16px;
+  background: var(--btn-bg);
+  color: var(--fg);
+  /* border: 1px solid var(--btn-border); */
+  border: none;
+  border-radius: var(--radius);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background 200ms, color 200ms;
+}
+
+button:hover:not(:disabled) {
+  background: var(--btn-hover);
+}
+
+button:disabled,
+input:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+button svg {
+  width: var(--svg-size);
+  height: var(--svg-size);
+}
+
+#sidebar {
+  width: 280px;
+  flex-shrink: 0;
+  height: 100vh;
+  padding: 16px;
+  border-right: 1px solid var(--grid-line);
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  overflow-y: auto;
+  transition: border-color 300ms;
+}
+
+#sidebar h1 {
+  position: relative;
+  font-size: 54px;
+  margin: 0;
+}
+
+#sidebar h1::after {
+  content: attr(data-version);
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  font-size: 11px;
+  opacity: 0.4;
+  letter-spacing: 0.02em;
+}
+
+#sidebar section {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+#sidebar h2 {
+  position: relative;
+  /* align-self: center; */
+  width: fit-content;
+  /* font-size: 16px; */
+  margin: 0;
+  padding-top: 8px;
+  color: var(--muted);
+  text-transform: uppercase;
+}
+
+.fields {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+#controls {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+}
+
+#controls > .field:nth-child(2),
+#controls > .field:nth-child(4),
+#controls > .field:nth-child(5) {
+  grid-column: span 2;
+}
+
+#controls > .field:nth-child(2) label {
+  text-align: center;
+}
+
+#controls > .field:nth-child(3) label,
+#controls > .field:nth-child(5) label {
+  text-align: right;
+}
+
+.field {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  color: var(--muted);
+}
+
+.num-input {
+  display: flex;
+  align-items: stretch;
+  background: var(--btn-bg);
+  border-radius: var(--radius);
+  overflow: hidden;
+  transition: background 300ms;
+}
+
+.num-input input {
+  width: 100%;
+  min-width: 0;
+  text-align: center;
+  background: transparent;
+  color: var(--fg);
+  border: none;
+  padding: 0 8px;
+  height: calc(var(--svg-size) + 16px);
+  -moz-appearance: textfield;
+  appearance: textfield;
+}
+
+.num-input input:focus {
+  outline: none;
+}
+
+.num-input input::-webkit-outer-spin-button,
+.num-input input::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+.num-input button {
+  background: transparent;
+  padding: 8px 10px;
+  border-radius: 0;
+}
+
+.num-input button svg {
+  width: 10px;
+  height: 10px;
+}
+
+.num-input button:hover {
+  background: var(--btn-hover);
+}
+
+.rule-row {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.rule-row span {
+  color: var(--muted);
+}
+
+.check-group {
+  display: flex;
+  gap: 4px;
+  background: var(--btn-bg);
+  border-radius: var(--radius);
+  padding: 4px;
+  transition: background 300ms;
+}
+
+.check-group .toggle {
+  flex: 1;
+  aspect-ratio: 1;
+  padding: 0;
+  background: transparent;
+  color: var(--muted);
+  border-radius: var(--radius);
+}
+
+.check-group .toggle:hover:not(:disabled):not(.active) {
+  background: transparent;
+  color: var(--fg);
+}
+
+.check-group .toggle.active {
+  background: var(--fg);
+  color: var(--bg);
+}
+
+
+#theme-toggles {
+  display: grid;
+  grid-template-columns: 1fr 3fr;
+  gap: 8px;
+}
+
+#theme-toggles > .field:nth-child(2) label {
+  text-align: right;
+}
+
+#btn-theme {
+  width: 100%;
+  height: 36px;
+  padding: 0;
+  position: relative;
+  background: var(--btn-bg);
+  border-radius: var(--radius);
+  display: block;
+}
+
+#btn-theme:hover {
+  background: var(--btn-bg);
+}
+
+#btn-theme .thumb {
+  position: absolute;
+  top: 4px;
+  left: 4px;
+  width: 28px;
+  height: 28px;
+  background: var(--fg);
+  color: var(--bg);
+  border-radius: var(--radius);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: left 200ms;
+}
+
+#btn-theme.active .thumb {
+  left: calc(100% - 32px);
+}
+
+.theme-picker {
+  display: flex;
+  gap: 4px;
+  height: 36px;
+  background: var(--btn-bg);
+  border-radius: var(--radius);
+  padding: 4px;
+  transition: background 300ms;
+}
+
+.theme-picker > button,
+.viz-picker > button {
+  flex: 1;
+  padding: 0 8px;
+  background: transparent;
+  color: var(--muted);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  justify-content: center;
+}
+
+.theme-picker > button:hover:not(:disabled):not(.active),
+.viz-picker > button:hover:not(:disabled):not(.active) {
+  background: transparent;
+  color: var(--fg);
+}
+
+.theme-picker > button.active,
+.viz-picker > button.active {
+  background: var(--fg);
+  color: var(--bg);
+}
+
+.viz-picker {
+  display: flex;
+  gap: 4px;
+  height: 36px;
+  background: var(--btn-bg);
+  border-radius: var(--radius);
+  padding: 4px;
+}
+
+/* Viz picker icon sizing and alignment */
+.viz-picker > button svg {
+  width: calc(var(--svg-size));
+  height: calc(var(--svg-size));
+  display: block;
+  margin: 0 auto;
+  fill: currentColor;
+}
+
+.viz-label {
+  font-size: 14px;
+  color: inherit;
+  line-height: 1;
+}
+
+/* Nudge the Age SVG to visually reduce left/right gaps */
+.viz-picker > button[data-viz="age"] svg {
+  margin-left: -6px;
+  margin-right: 0px;
+}
+
+/* Nudge the Plain SVG to visually reduce left/right gaps */
+.viz-picker > button[data-viz="mono"] svg {
+  margin-left: -4px;
+  margin-right: 0px;
+}
+
+.preset-picker {
+  display: flex;
+  gap: 8px;
+  width: 100%;
+}
+
+#select-preset {
+  flex: 1;
+  background: var(--btn-bg);
+  color: var(--fg);
+  border-radius: var(--radius);
+  border: none;
+  padding: 8px 12px;
+  outline: none;
+  cursor: pointer;
+}
+
+#btn-load-preset {
+  padding: 8px 16px;
+}
+
+/* ---------- Grid ---------- */
+
+#grid-container {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+#grid-wrapper {
+  display: grid;
+  grid-template-columns: repeat(3, auto);
+  grid-template-rows: repeat(3, auto);
+  gap: var(--cell-gap);
+  background: color-mix(in srgb, var(--grid-line), var(--bg) var(--ghost-fade));
+  outline: var(--cell-gap) solid color-mix(in srgb, var(--grid-line), var(--bg) var(--ghost-fade));
+}
+
+.grid {
+  display: grid;
+  gap: var(--cell-gap);
+  background: var(--grid-line);
+}
+
+.grid.ghost {
+  pointer-events: none;
+  background: color-mix(in srgb, var(--grid-line), var(--bg) var(--ghost-fade));
+}
+
+.grid.ghost .cell.alive::before {
+  background: color-mix(in srgb, var(--cell-alive), var(--cell-dead) var(--ghost-fade));
+}
+
+#grid {
+  cursor: crosshair;
+  outline: var(--cell-gap) solid var(--grid-line);
+}
+
+.grid .cell {
+  position: relative;
+  width: var(--cell-size);
+  height: var(--cell-size);
+}
+
+.grid .cell::before {
+  content: '';
+  position: absolute;
+  inset: var(--cell-inset);
+  background: var(--cell-dead);
+}
+
+.grid .cell.alive::before {
+  background: var(--cell-alive);
+}
+
+:root.viz-age .grid .cell.alive::before {
+  background: color-mix(in srgb, red, var(--cell-alive) min(100%, calc(var(--age, 1) * 3%)));
+  border-color: color-mix(in srgb, red, var(--cell-alive) min(100%, calc(var(--age, 1) * 3%)));
+}
+
+:root.viz-age .grid.ghost .cell.alive::before {
+  background: color-mix(in srgb,
+    color-mix(in srgb, red, var(--cell-alive) min(100%, calc(var(--age, 1) * 3%))),
+    var(--cell-dead) var(--ghost-fade));
+  border-color: color-mix(in srgb,
+    color-mix(in srgb, red, var(--cell-alive) min(100%, calc(var(--age, 1) * 3%))),
+    var(--cell-dead) var(--ghost-fade));
+}
+
+:root.viz-identity .grid .cell.alive::before {
+  background: var(--color, var(--cell-alive));
+  border-color: var(--color, var(--cell-alive));
+}
+
+:root.viz-identity .grid.ghost .cell.alive::before {
+  background: color-mix(in srgb, var(--color, var(--cell-alive)), var(--cell-dead) var(--ghost-fade));
+  border-color: color-mix(in srgb, var(--color, var(--cell-alive)), var(--cell-dead) var(--ghost-fade));
+}
+
+
+/* ---------- Boxes / Circles themes ---------- */
+
+:root.cells-bordered,
+:root.cells-round {
+  --cell-inset: 1px;
+  /* --cell-gap: 0px; */
+}
+
+:root.cells-bordered #grid-wrapper,
+:root.cells-bordered #grid,
+:root.cells-bordered .grid,
+:root.cells-bordered .grid.ghost,
+:root.cells-round #grid-wrapper,
+:root.cells-round #grid,
+:root.cells-round .grid,
+:root.cells-round .grid.ghost {
+  background: transparent;
+  outline: none;
+}
+
+:root.cells-bordered .cell::before,
+:root.cells-round .cell::before {
+  background: transparent;
+  border: 1px solid var(--grid-line);
+  border-radius: 2px;
+}
+
+:root.cells-bordered .cell.alive::before,
+:root.cells-round .cell.alive::before {
+  background: var(--cell-alive);
+  border-color: var(--cell-alive);
+}
+
+:root.cells-bordered .grid.ghost .cell::before,
+:root.cells-round .grid.ghost .cell::before {
+  border-color: color-mix(in srgb, var(--grid-line), var(--bg) var(--ghost-fade));
+}
+
+:root.cells-bordered .grid.ghost .cell.alive::before,
+:root.cells-round .grid.ghost .cell.alive::before {
+  background: color-mix(in srgb, var(--cell-alive), var(--cell-dead) var(--ghost-fade));
+  border-color: color-mix(in srgb, var(--cell-alive), var(--cell-dead) var(--ghost-fade));
+}
+
+:root.cells-round .cell::before {
+  border-radius: 50%;
+}
+
+

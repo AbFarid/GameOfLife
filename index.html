@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="version" content="1.0">
+  <title>Game of Life</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Rationale&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+  <div id="app">
+    <div id="sidebar">
+
+      <h1>Game of Life</h1>
+
+      <section>
+        <h2>Controls</h2>
+
+        <div id="controls" class="fields">
+
+        <div class="field">
+          <label for="btn-start">Start</label>
+          <button id="btn-start">
+            <svg><use href="svg/play.svg#icon"/></svg>
+          </button>
+        </div>
+
+        <div class="field">
+          <label for="input-speed">Speed</label>
+          <div class="num-input">
+            <button class="num-dec" data-target="input-speed" aria-label="Decrease">
+              <svg><use href="svg/minus.svg#icon"/></svg>
+            </button>
+            <input id="input-speed" type="number" value="5" min="1">
+            <button class="num-inc" data-target="input-speed" aria-label="Increase">
+              <svg><use href="svg/plus.svg#icon"/></svg>
+            </button>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="btn-clear">Clear</label>
+          <button id="btn-clear">
+            <svg><use href="svg/clear.svg#icon"/></svg>
+          </button>
+        </div>
+
+        <div class="field">
+          <div class="num-input">
+            <button class="num-dec" data-target="input-rows" aria-label="Decrease">
+              <svg><use href="svg/minus.svg#icon"/></svg>
+            </button>
+            <input id="input-rows" type="number" value="40" min="1">
+            <button class="num-inc" data-target="input-rows" aria-label="Increase">
+              <svg><use href="svg/plus.svg#icon"/></svg>
+            </button>
+          </div>
+          <label for="input-rows">Rows</label>
+        </div>
+
+        <div class="field">
+          <div class="num-input">
+            <button class="num-dec" data-target="input-cols" aria-label="Decrease">
+              <svg><use href="svg/minus.svg#icon"/></svg>
+            </button>
+            <input id="input-cols" type="number" value="60" min="1">
+            <button class="num-inc" data-target="input-cols" aria-label="Increase">
+              <svg><use href="svg/plus.svg#icon"/></svg>
+            </button>
+          </div>
+          <label for="input-cols">Columns</label>
+        </div>
+
+        </div>
+      </section>
+
+      <section>
+        <h2>Rules</h2>
+
+          <div id="rules" class="fields">
+          <div class="rule-row">
+            <span>Survive</span>
+            <div id="survive-checks" class="check-group"></div>
+          </div>
+
+          <div class="rule-row">
+            <div id="born-checks" class="check-group"></div>
+            <span>Born</span>
+          </div>
+        </div>
+      </section>
+
+      <section>
+        <h2>Presets</h2>
+        <div class="fields">
+          <div class="field">
+            <div class="preset-picker">
+              <select id="select-preset"></select>
+              <button id="btn-load-preset">Load</button>
+            </div>
+            <label>Load Pattern</label>
+          </div>
+        </div>
+      </section>
+
+      <section>
+        <h2>Visual Options</h2>
+
+        <div id="visual-options" class="fields">
+          <div id="theme-toggles">
+            <div class="field">
+              <label>Theme</label>
+              <button id="btn-theme" aria-label="Toggle theme">
+                <span class="thumb">
+                  <svg><use href="svg/moon.svg#icon"/></svg>
+                </span>
+              </button>
+            </div>
+            <div class="field">
+              <label>Style</label>
+              <div class="theme-picker">
+                <button data-theme="grid" aria-label="Grid theme">
+                  <svg><use href="svg/grid.svg#icon"/></svg>
+                </button>
+                <button data-theme="boxes" aria-label="Boxes theme">
+                  <svg><use href="svg/boxes.svg#icon"/></svg>
+                </button>
+                <button data-theme="circles" aria-label="Circles theme">
+                  <svg><use href="svg/circles.svg#icon"/></svg>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div class="field">
+            <div class="viz-picker">
+              <button data-viz="mono" aria-label="Mono">
+                <svg><use href="svg/mono.svg#icon"/></svg>
+                <span class="viz-label">Mono</span>
+              </button>
+              <button data-viz="age" aria-label="Age">
+                <svg><use href="svg/age.svg#icon"/></svg>
+                <span class="viz-label">Age</span>
+              </button>
+              <button data-viz="identity" aria-label="Identity">
+                <svg><use href="svg/identity.svg#icon"/></svg>
+                <span class="viz-label">Identity</span>
+              </button>
+            </div>
+            <label>Coloring</label>
+          </div>
+        </div>
+      </section>
+
+    </div>
+
+    <div id="grid-container"></div>
+  </div>
+  
+  <script src="theme.js" type="module"></script>
+  <script src="game.js" type="module"></script>
+  <script src="ui.js" type="module"></script>
+</body>
+
+</html>
