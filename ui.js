@@ -13,9 +13,9 @@ const gridWrapper = document.createElement('div')
 gridWrapper.id = 'grid-wrapper'
 gridContainer.appendChild(gridWrapper)
 
-// 9 grid divs in a 3x3 layout; index 4 is the center (real, interactive).
-const allCells = []  // allCells[i][r][c] -> the i-th grid's cell at (r,c)
-let cells = []       // alias for allCells[4]
+let cells = []     // cells[r][c] -> center grid cell
+let ghostMap = []  // ghostMap[r][c] -> ghost DOM cells showing this state position
+let ghostN = 5     // ghost border depth in cells
 let paintValue = null
 
 document.addEventListener('mouseup', () => {
@@ -26,8 +26,8 @@ document.addEventListener('mouseup', () => {
 function updateCellDom(r, c) {
   const value = state.current[r][c]
   const alive = value > 0
-  for (const g of allCells) {
-    const cell = g[r][c]
+
+  const apply = (cell) => {
     cell.classList.toggle('alive', alive)
     if (alive && state.viz === 'age') {
       cell.style.setProperty('--age', value)
@@ -35,6 +35,9 @@ function updateCellDom(r, c) {
       cell.style.setProperty('--color', COLOR_POOL[state.colors[r][c] - 1])
     }
   }
+
+  apply(cells[r][c])
+  for (const ghost of ghostMap[r][c]) apply(ghost)
 }
 
 function paint(r, c) {
@@ -56,44 +59,76 @@ function updateSizeLock() {
 }
 
 function buildGrid() {
+  const { rows, cols } = state
+  const N = Math.min(ghostN, rows, cols)
+  gridWrapper.style.setProperty('--ghost-n', N)
+
   gridWrapper.innerHTML = ''
-  allCells.length = 0
+  cells = Array.from({ length: rows }, () => [])
+  ghostMap = Array.from({ length: rows }, () =>
+    Array.from({ length: cols }, () => [])
+  )
+
+  // Ghost configs for positions 0-8 (null = center)
+  // 0 1 2
+  // 3 4 5
+  // 6 7 8
+  const configs = [
+    { rRange: [rows - N, rows], cRange: [cols - N, cols], gradDir: 'to bottom right' },
+    { rRange: [rows - N, rows], cRange: [0, cols],        gradDir: 'to bottom'       },
+    { rRange: [rows - N, rows], cRange: [0, N],           gradDir: 'to bottom left'  },
+    { rRange: [0, rows],        cRange: [cols - N, cols], gradDir: 'to right'        },
+    null,
+    { rRange: [0, rows],        cRange: [0, N],           gradDir: 'to left'         },
+    { rRange: [0, N],           cRange: [cols - N, cols], gradDir: 'to top right'    },
+    { rRange: [0, N],           cRange: [0, cols],        gradDir: 'to top'          },
+    { rRange: [0, N],           cRange: [0, N],           gradDir: 'to top left'     },
+  ]
+
+  // Append center grid first so ghost boards paint over its box-shadow
+  const centerGrid = document.createElement('div')
+  centerGrid.className = 'grid'
+  centerGrid.id = 'grid'
+  centerGrid.style.gridTemplateColumns = `repeat(${cols}, var(--cell-size))`
+  for (let r = 0; r < rows; r++) {
+    for (let c = 0; c < cols; c++) {
+      const cell = document.createElement('div')
+      cell.className = 'cell'
+      cell.addEventListener('mousedown', (e) => {
+        e.preventDefault()
+        paintValue = state.current[r][c] > 0 ? 0 : 1
+        paint(r, c)
+      })
+      cell.addEventListener('mouseenter', () => {
+        if (paintValue !== null) paint(r, c)
+      })
+      centerGrid.appendChild(cell)
+      cells[r][c] = cell
+    }
+  }
+  gridWrapper.appendChild(centerGrid)
 
   for (let i = 0; i < 9; i++) {
+    if (i === 4) continue
+    const { rRange: [rStart, rEnd], cRange: [cStart, cEnd], gradDir } = configs[i]
     const g = document.createElement('div')
-    g.className = 'grid'
-    if (i === 4) g.id = 'grid'
-    else g.classList.add('ghost')
-    g.style.gridTemplateColumns = `repeat(${state.cols}, var(--cell-size))`
-
-    const cells2d = []
-    for (let r = 0; r < state.rows; r++) {
-      cells2d[r] = []
-      for (let c = 0; c < state.cols; c++) {
+    g.className = 'grid ghost'
+    g.style.gridTemplateColumns = `repeat(${cEnd - cStart}, var(--cell-size))`
+    g.style.setProperty('--ghost-dir', gradDir)
+    for (let r = rStart; r < rEnd; r++) {
+      for (let c = cStart; c < cEnd; c++) {
         const cell = document.createElement('div')
         cell.className = 'cell'
-
-        if (i === 4) {
-          cell.addEventListener('mousedown', (e) => {
-            e.preventDefault()
-            paintValue = state.current[r][c] > 0 ? 0 : 1
-            paint(r, c)
-          })
-          cell.addEventListener('mouseenter', () => {
-            if (paintValue !== null) paint(r, c)
-          })
-        }
-
+        const rowDist = i < 3 ? rows - r : i > 5 ? r + 1 : 0
+        const colDist = i % 3 === 0 ? cols - c : i % 3 === 2 ? c + 1 : 0
+        const distFade = (N - Math.max(rowDist, colDist) + 1) / N
+        cell.style.setProperty('--gf', `calc(100% - (100% - var(--ghost-fade)) * ${distFade.toFixed(3)})`)
         g.appendChild(cell)
-        cells2d[r][c] = cell
+        ghostMap[r][c].push(cell)
       }
     }
-
-    allCells.push(cells2d)
     gridWrapper.appendChild(g)
   }
-
-  cells = allCells[4]
 }
 
 export function renderGrid() {
@@ -150,10 +185,13 @@ for (const btn of document.querySelectorAll('.num-input button')) {
 const inputRows = document.getElementById('input-rows')
 const inputCols = document.getElementById('input-cols')
 const inputSpeed = document.getElementById('input-speed')
+const inputGhostN = document.getElementById('input-ghost-n')
+const btnGhostToggle = document.getElementById('btn-ghost-toggle')
 
 inputRows.value = state.rows
 inputCols.value = state.cols
 inputSpeed.value = state.speed
+inputGhostN.value = ghostN
 
 function readCellUnit() {
   const s = getComputedStyle(document.documentElement)
@@ -168,6 +206,10 @@ function updateSizeLimits() {
   // Subtract 2px for the center grid's outline + outer wrapper outline
   inputCols.max = Math.max(1, Math.floor((rect.width  - 2) / unit))
   inputRows.max = Math.max(1, Math.floor((rect.height - 2) / unit))
+  inputGhostN.max = Math.min(state.rows, state.cols)
+  if (state.rows > parseInt(inputRows.max) || state.cols > parseInt(inputCols.max)) {
+    onSizeChange()
+  }
 }
 
 function onSizeChange() {
@@ -176,6 +218,7 @@ function onSizeChange() {
   state.cols = Math.max(1, Math.min(max(inputCols), parseInt(inputCols.value, 10) || 1))
   inputRows.value = state.rows
   inputCols.value = state.cols
+  inputGhostN.max = Math.min(state.rows, state.cols)
   initGrid()
   buildGrid()
   save(state)
@@ -203,6 +246,24 @@ inputSpeed.addEventListener('change', () => {
     startLoop()
   }
   save(state)
+})
+
+let ghostNStored = ghostN
+
+btnGhostToggle.addEventListener('click', () => {
+  const on = btnGhostToggle.classList.toggle('active')
+  inputGhostN.disabled = !on
+  ghostN = on ? ghostNStored : 0
+  buildGrid()
+  renderGrid()
+})
+
+inputGhostN.addEventListener('change', () => {
+  ghostN = Math.max(1, Math.min(parseInt(inputGhostN.max, 10) || Infinity, parseInt(inputGhostN.value, 10) || 1))
+  ghostNStored = ghostN
+  inputGhostN.value = ghostN
+  buildGrid()
+  renderGrid()
 })
 
 function buildToggles(containerId, set) {

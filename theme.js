@@ -3,9 +3,12 @@ import { loaded, save } from './settings.js'
 
 const root = document.documentElement
 const btnTheme = document.getElementById('btn-theme')
+const themeIcon = btnTheme.querySelector('use')
 
 function syncDark() {
-  btnTheme.classList.toggle('active', root.classList.contains('dark'))
+  const isDark = root.classList.contains('dark')
+  btnTheme.classList.toggle('active', isDark)
+  themeIcon.setAttribute('href', isDark ? 'svg/moon.svg#icon' : 'svg/sun.svg#icon')
 }
 
 if (window.matchMedia('(prefers-color-scheme: dark)').matches) {

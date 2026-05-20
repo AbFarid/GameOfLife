@@ -99,7 +99,7 @@ button svg {
   border-right: 1px solid var(--grid-line);
   display: flex;
   flex-direction: column;
-  gap: 24px;
+  gap: 16px;
   overflow-y: auto;
   transition: border-color 300ms;
 }
@@ -110,11 +110,23 @@ button svg {
   margin: 0;
 }
 
+#sidebar h1::before {
+  content: "CONWAY'S";
+  font-family: "Goldman", sans-serif;
+  position: absolute;
+  font-weight: 100;
+  top: -1px;
+  left: 28px;
+  font-size: 18px;
+  /* opacity: 0.8; */
+  letter-spacing: 0.075em;
+}
+
 #sidebar h1::after {
   content: attr(data-version);
   position: absolute;
-  top: 8px;
-  right: 8px;
+  top: 7px;
+  right: 9px;
   font-size: 11px;
   opacity: 0.4;
   letter-spacing: 0.02em;
@@ -130,7 +142,7 @@ button svg {
   position: relative;
   /* align-self: center; */
   width: fit-content;
-  /* font-size: 16px; */
+  font-size: 26px;
   margin: 0;
   padding-top: 8px;
   color: var(--muted);
@@ -170,6 +182,52 @@ button svg {
   flex-direction: column;
   gap: 4px;
   color: var(--muted);
+}
+
+.field.row {
+  flex-direction: row;
+  align-items: center;
+  gap: 8px;
+}
+
+#btn-ghost-toggle {
+  flex-shrink: 0;
+  width: 64px;
+  height: 36px;
+  padding: 0;
+  position: relative;
+  background: var(--btn-bg);
+  border-radius: var(--radius);
+  display: block;
+}
+
+#btn-ghost-toggle:hover {
+  background: var(--btn-bg);
+}
+
+#btn-ghost-toggle .thumb {
+  position: absolute;
+  top: 4px;
+  left: 4px;
+  width: 28px;
+  height: 28px;
+  background: var(--fg);
+  color: var(--bg);
+  border-radius: var(--radius);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0.35;
+  transition: left 200ms, opacity 200ms;
+}
+
+#btn-ghost-toggle.active .thumb {
+  left: calc(100% - 32px);
+  opacity: 1;
+}
+
+.field.row .num-input {
+  flex: 1;
 }
 
 .num-input {
@@ -407,8 +465,7 @@ button svg {
   grid-template-columns: repeat(3, auto);
   grid-template-rows: repeat(3, auto);
   gap: var(--cell-gap);
-  background: color-mix(in srgb, var(--grid-line), var(--bg) var(--ghost-fade));
-  outline: var(--cell-gap) solid color-mix(in srgb, var(--grid-line), var(--bg) var(--ghost-fade));
+  background: var(--bg);
 }
 
 .grid {
@@ -419,16 +476,19 @@ button svg {
 
 .grid.ghost {
   pointer-events: none;
-  background: color-mix(in srgb, var(--grid-line), var(--bg) var(--ghost-fade));
+  background: linear-gradient(var(--ghost-dir, to bottom), var(--bg), color-mix(in srgb, var(--grid-line), var(--bg) var(--ghost-fade)));
 }
 
 .grid.ghost .cell.alive::before {
-  background: color-mix(in srgb, var(--cell-alive), var(--cell-dead) var(--ghost-fade));
+  background: color-mix(in srgb, var(--cell-alive), var(--cell-dead) var(--gf, var(--ghost-fade)));
 }
 
 #grid {
+  grid-row: 2;
+  grid-column: 2;
   cursor: crosshair;
   outline: var(--cell-gap) solid var(--grid-line);
+  box-shadow: 0 0 calc((var(--cell-size) + var(--cell-gap)) * var(--ghost-n, 5)) var(--grid-line);
 }
 
 .grid .cell {
@@ -456,10 +516,10 @@ button svg {
 :root.viz-age .grid.ghost .cell.alive::before {
   background: color-mix(in srgb,
     color-mix(in srgb, red, var(--cell-alive) min(100%, calc(var(--age, 1) * 3%))),
-    var(--cell-dead) var(--ghost-fade));
+    var(--cell-dead) var(--gf, var(--ghost-fade)));
   border-color: color-mix(in srgb,
     color-mix(in srgb, red, var(--cell-alive) min(100%, calc(var(--age, 1) * 3%))),
-    var(--cell-dead) var(--ghost-fade));
+    var(--cell-dead) var(--gf, var(--ghost-fade)));
 }
 
 :root.viz-identity .grid .cell.alive::before {
@@ -468,8 +528,8 @@ button svg {
 }
 
 :root.viz-identity .grid.ghost .cell.alive::before {
-  background: color-mix(in srgb, var(--color, var(--cell-alive)), var(--cell-dead) var(--ghost-fade));
-  border-color: color-mix(in srgb, var(--color, var(--cell-alive)), var(--cell-dead) var(--ghost-fade));
+  background: color-mix(in srgb, var(--color, var(--cell-alive)), var(--cell-dead) var(--gf, var(--ghost-fade)));
+  border-color: color-mix(in srgb, var(--color, var(--cell-alive)), var(--cell-dead) var(--gf, var(--ghost-fade)));
 }
 
 
@@ -484,13 +544,21 @@ button svg {
 :root.cells-bordered #grid-wrapper,
 :root.cells-bordered #grid,
 :root.cells-bordered .grid,
-:root.cells-bordered .grid.ghost,
 :root.cells-round #grid-wrapper,
 :root.cells-round #grid,
-:root.cells-round .grid,
-:root.cells-round .grid.ghost {
+:root.cells-round .grid {
   background: transparent;
   outline: none;
+}
+
+:root.cells-bordered #grid,
+:root.cells-round #grid {
+  box-shadow: none;
+}
+
+:root.cells-bordered .grid.ghost,
+:root.cells-round .grid.ghost {
+  background: var(--bg);
 }
 
 :root.cells-bordered .cell::before,
@@ -508,13 +576,13 @@ button svg {
 
 :root.cells-bordered .grid.ghost .cell::before,
 :root.cells-round .grid.ghost .cell::before {
-  border-color: color-mix(in srgb, var(--grid-line), var(--bg) var(--ghost-fade));
+  border-color: color-mix(in srgb, var(--grid-line), var(--bg) var(--gf, var(--ghost-fade)));
 }
 
 :root.cells-bordered .grid.ghost .cell.alive::before,
 :root.cells-round .grid.ghost .cell.alive::before {
-  background: color-mix(in srgb, var(--cell-alive), var(--cell-dead) var(--ghost-fade));
-  border-color: color-mix(in srgb, var(--cell-alive), var(--cell-dead) var(--ghost-fade));
+  background: color-mix(in srgb, var(--cell-alive), var(--cell-dead) var(--gf, var(--ghost-fade)));
+  border-color: color-mix(in srgb, var(--cell-alive), var(--cell-dead) var(--gf, var(--ghost-fade)));
 }
 
 :root.cells-round .cell::before {
